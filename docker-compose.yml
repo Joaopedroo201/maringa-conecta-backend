@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_maringa_conecta
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: maringa_conecta
+      TZ: America/Sao_Paulo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  nest:
+    build: .
+    container_name: nest_backend
+    depends_on:
+      - postgres
+    command: npm run start:dev
+    environment:
+      NODE_ENV: development
+      TZ: America/Sao_Paulo
+      CHOKIDAR_USEPOLLING: "true"   # garante watch via polling
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+      - "9229:9229"                 # debug opcional (node --inspect)
+    volumes:
+      - .:/app                      # seu código do host
+      - /app/node_modules           # evita sobrescrever node_modules do container
+
+volumes:
+  pgdata:
